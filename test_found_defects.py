@@ -57,3 +57,11 @@ def test_calc_total_unknown_coupon_no_discount():
     """D6 / R2: mã không hợp lệ thì không giảm và không lỗi: 100 + 10 + 30 = 140.0."""
     order = Order(1, "Ann", [{"name": "A", "price": 100, "qty": 1}], "BOGUS")
     assert calc_total(order) == 140.0
+
+def test_find_orders_by_customer_exact_name():
+    """D7 / R7: tìm 'ann' (không phân biệt hoa thường) chỉ khớp 'Ann', không khớp 'Annabel'."""
+    orders = [
+        Order(1, "Ann", [{"name": "A", "price": 100, "qty": 1}], None),
+        Order(2, "Annabel", [{"name": "A", "price": 100, "qty": 1}], None),
+    ]
+    assert [order.id for order in find_orders_by_customer(orders, "ann")] == [1]
