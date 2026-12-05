@@ -26,7 +26,7 @@ def calc_total(o):
     # giảm giá
     if o.coupon:
         if o.coupon == "FIXED50":
-            t = t - 50
+            t = max(0, t - 50)
         else:
             t = t - t * RATES[o.coupon]
     # phí vận chuyển
