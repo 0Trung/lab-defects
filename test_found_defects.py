@@ -10,6 +10,7 @@ from orders import (
     find_orders_by_customer,
     load_orders,
     paginate,
+    invoice_text,
 )
 
 
@@ -93,3 +94,8 @@ def test_load_orders_closes_file(tmp_path, monkeypatch):
     orders = load_orders(str(path))
     assert all(handle.closed for handle in opened)
     assert orders[0].items == [] and orders[0].coupon is None
+
+def test_invoice_text_characterization():
+    """Characterization: giữ nguyên hành vi hiện tại của invoice_text."""
+    order = Order(1, "Ann", [{"name": "Bút", "price": 100, "qty": 2}], "SAVE10")
+    assert invoice_text(order) == "Đơn hàng #1\nKhách: Ann\nBút x2 = 200\nMã giảm giá: SAVE10\nTổng: 228.0"
