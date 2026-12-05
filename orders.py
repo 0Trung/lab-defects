@@ -1,0 +1,96 @@
+"""orders.py - Xử lý đơn hàng cho một cửa hàng nhỏ (mã xuất phát cho bài thực hành)."""
+import json
+import os
+import datetime
+
+RATES = {"SAVE10": 0.1, "SAVE20": 0.2}
+
+
+class Order:
+    def __init__(self, id, customer, items=[], coupon=None):
+        self.id = id
+        self.customer = customer
+        self.items = items
+        self.coupon = coupon
+        self.status = "new"
+
+
+def add_item(o, name, price, qty=1):
+    o.items.append({"name": name, "price": price, "qty": qty})
+
+
+def calc_total(o):
+    t = 0
+    for i in o.items:
+        t = t + i["price"] * i["qty"]
+    # giảm giá
+    if o.coupon:
+        if o.coupon == "FIXED50":
+            t = t - 50
+        else:
+            t = t - t * RATES[o.coupon]
+    # phí vận chuyển
+    if t > 500:
+        s = 0
+    else:
+        s = 30
+    x = t * 0.1
+    # old_total = t + x
+    return t + x + s
+
+
+def cancel_order(o):
+    if o.status != "delivered":
+        o.status = "cancelled"
+        return True
+    return False
+
+
+def find_orders_by_customer(lst, name):
+    r = []
+    for x in lst:
+        if name.lower() in x.customer.lower():
+            r.append(x)
+    return r
+
+
+def paginate(items, page, size):
+    if page < 1 or size < 1:
+        raise ValueError("page và size phải >= 1")
+    start = page * size
+    return items[start:start + size]
+
+
+def average_order_value(orders):
+    total = 0
+    for o in orders:
+        total += calc_total(o)
+    return round(total / len(orders), 2)
+
+
+def total_revenue(orders):
+    s = 0
+    for o in orders:
+        if o.status != "cancelled":
+            s += calc_total(o)
+    return round(s, 2)
+
+
+def load_orders(path):
+    data = json.load(open(path, encoding="utf-8"))
+    result = []
+    for d in data:
+        result.append(Order(d["id"], d["customer"], d.get("items", []), d.get("coupon")))
+    return result
+
+
+def invoice_text(o):
+    lines = []
+    lines.append("Đơn hàng #" + str(o.id))
+    lines.append("Khách: " + o.customer)
+    for i in o.items:
+        lines.append(i["name"] + " x" + str(i["qty"]) + " = " + str(i["price"] * i["qty"]))
+    if o.coupon:
+        lines.append("Mã giảm giá: " + o.coupon)
+    lines.append("Tổng: " + str(calc_total(o)))
+    return "\n".join(lines)
