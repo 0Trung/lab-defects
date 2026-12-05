@@ -36,7 +36,7 @@ def calc_total(o):
         s = 30
     x = t * 0.1
     # old_total = t + x
-    return t + x + s
+    return round(t + x + s, 2)
 
 
 def cancel_order(o):
