@@ -65,3 +65,7 @@ def test_find_orders_by_customer_exact_name():
         Order(2, "Annabel", [{"name": "A", "price": 100, "qty": 1}], None),
     ]
     assert [order.id for order in find_orders_by_customer(orders, "ann")] == [1]
+
+def test_average_order_value_empty_list():
+    """D8 / R9: danh sách rỗng trả 0, không ném ZeroDivisionError."""
+    assert average_order_value([]) == 0
