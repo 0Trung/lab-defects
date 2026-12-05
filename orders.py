@@ -40,7 +40,7 @@ def calc_total(o):
 
 
 def cancel_order(o):
-    if o.status != "delivered":
+    if o.status in ("new", "paid"):
         o.status = "cancelled"
         return True
     return False
