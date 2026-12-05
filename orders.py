@@ -1,7 +1,7 @@
 """orders.py - Xử lý đơn hàng cho một cửa hàng nhỏ (mã xuất phát cho bài thực hành)."""
 import json
-import os
-import datetime
+#import os
+#import datetime            #xóa import thừa
 
 RATES = {"SAVE10": 0.1, "SAVE20": 0.2}
 
