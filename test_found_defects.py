@@ -1,7 +1,34 @@
-from orders import Order, add_item, calc_total 
+import builtins
+import json
+ 
+from orders import (
+    Order,
+    add_item,
+    average_order_value,
+    calc_total,
+    cancel_order,
+    find_orders_by_customer,
+    load_orders,
+    paginate,
+)
 
 
 def test_calc_total_shipping_boundary_at_500():
     """D1 / R4: sau giảm đúng 500 thì miễn phí vận chuyển: 500 + 50 + 0 = 550.0."""
     order = Order(1, "Ann", [{"name": "A", "price": 500, "qty": 1}], None)
     assert calc_total(order) == 550.0
+
+def test_cancel_order_rejects_cancelled():
+    """D2 / R6: đơn đã cancelled không hủy lại được, trả False và giữ nguyên trạng thái."""
+    order = Order(1, "Ann", [{"name": "A", "price": 100, "qty": 1}], None)
+    order.status = "cancelled"
+    assert cancel_order(order) is False
+    assert order.status == "cancelled"
+ 
+ 
+def test_cancel_order_accepts_paid():
+    """D2 / R6: đơn paid hủy được, trả True và đổi sang cancelled."""
+    order = Order(1, "Ann", [{"name": "A", "price": 100, "qty": 1}], None)
+    order.status = "paid"
+    assert cancel_order(order) is True
+    assert order.status == "cancelled"
