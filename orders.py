@@ -7,7 +7,7 @@ RATES = {"SAVE10": 0.1, "SAVE20": 0.2}
 TAX_RATE = 0.1
 SHIPPING_FEE = 30
 FREE_SHIPPING_THRESHOLD = 500
-
+FIXED_DISCOUNTS = {"FIXED50": 50}
 
 class Order:
        def __init__(self, id, customer, items=None, coupon=None):
@@ -27,11 +27,10 @@ def calc_total(o):
     for i in o.items:
         t = t + i["price"] * i["qty"]
     # giảm giá
-    if o.coupon:
-        if o.coupon == "FIXED50":
-            t = max(0, t - 50)
-        else:
-            t = t - t * RATES.get(o.coupon, 0)
+    if o.coupon in FIXED_DISCOUNTS:
+        t = max(0, t - FIXED_DISCOUNTS[o.coupon])
+    else:
+        t = t - t * RATES.get(o.coupon, 0)
     # phí vận chuyển
     if t >= 500:
         s = 0
