@@ -69,3 +69,11 @@ def test_find_orders_by_customer_exact_name():
 def test_average_order_value_empty_list():
     """D8 / R9: danh sách rỗng trả 0, không ném ZeroDivisionError."""
     assert average_order_value([]) == 0
+
+def test_order_default_items_not_shared():
+    """D9 / R11: thêm hàng vào đơn 1 thì đơn 2 vẫn có danh sách mặt hàng rỗng."""
+    first = Order(1, "Ann")
+    second = Order(2, "Bob")
+    add_item(first, "A", 100)
+    assert second.items == []
+
