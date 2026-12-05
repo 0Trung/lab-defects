@@ -32,3 +32,13 @@ def test_cancel_order_accepts_paid():
     order.status = "paid"
     assert cancel_order(order) is True
     assert order.status == "cancelled"
+
+def test_paginate_second_and_last_page():
+    """D3 / R8: trang bắt đầu từ 1; trang 2 là [3, 4, 5], trang cuối (4) chỉ còn [9]."""
+    assert paginate(list(range(10)), 2, 3) == [3, 4, 5]
+    assert paginate(list(range(10)), 4, 3) == [9]
+ 
+ 
+def test_paginate_page_beyond_data():
+    """D3 / R8: trang vượt quá dữ liệu trả danh sách rỗng."""
+    assert paginate(list(range(10)), 5, 3) == []
