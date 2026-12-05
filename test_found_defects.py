@@ -52,3 +52,8 @@ def test_calc_total_fixed50_not_below_zero():
     """D5 / R2: giá 30 trừ FIXED50 không được âm: 0 + thuế 0 + vận chuyển 30 = 30.0."""
     order = Order(1, "Ann", [{"name": "A", "price": 30, "qty": 1}], "FIXED50")
     assert calc_total(order) == 30.0
+
+def test_calc_total_unknown_coupon_no_discount():
+    """D6 / R2: mã không hợp lệ thì không giảm và không lỗi: 100 + 10 + 30 = 140.0."""
+    order = Order(1, "Ann", [{"name": "A", "price": 100, "qty": 1}], "BOGUS")
+    assert calc_total(order) == 140.0
