@@ -57,7 +57,7 @@ def find_orders_by_customer(lst, name):
 def paginate(items, page, size):
     if page < 1 or size < 1:
         raise ValueError("page và size phải >= 1")
-    start = page * size
+    start = (page - 1) * size
     return items[start:start + size]
 
 
