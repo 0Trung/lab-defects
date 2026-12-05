@@ -47,3 +47,8 @@ def test_calc_total_rounds_to_two_decimals():
     """D4 / R5: 3 x 19.99 = 59.97, thuế 5.997, vận chuyển 30 -> 95.967 làm tròn 95.97."""
     order = Order(1, "Ann", [{"name": "A", "price": 19.99, "qty": 3}], None)
     assert calc_total(order) == 95.97
+
+def test_calc_total_fixed50_not_below_zero():
+    """D5 / R2: giá 30 trừ FIXED50 không được âm: 0 + thuế 0 + vận chuyển 30 = 30.0."""
+    order = Order(1, "Ann", [{"name": "A", "price": 30, "qty": 1}], "FIXED50")
+    assert calc_total(order) == 30.0
