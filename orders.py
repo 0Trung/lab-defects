@@ -62,6 +62,8 @@ def paginate(items, page, size):
 
 
 def average_order_value(orders):
+    if not orders:
+        return 0
     total = 0
     for o in orders:
         total += calc_total(o)
