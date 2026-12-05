@@ -42,3 +42,8 @@ def test_paginate_second_and_last_page():
 def test_paginate_page_beyond_data():
     """D3 / R8: trang vượt quá dữ liệu trả danh sách rỗng."""
     assert paginate(list(range(10)), 5, 3) == []
+
+def test_calc_total_rounds_to_two_decimals():
+    """D4 / R5: 3 x 19.99 = 59.97, thuế 5.997, vận chuyển 30 -> 95.967 làm tròn 95.97."""
+    order = Order(1, "Ann", [{"name": "A", "price": 19.99, "qty": 3}], None)
+    assert calc_total(order) == 95.97
