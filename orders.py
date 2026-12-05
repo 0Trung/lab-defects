@@ -4,6 +4,9 @@ import json
 #import datetime            #xóa import thừa
 
 RATES = {"SAVE10": 0.1, "SAVE20": 0.2}
+TAX_RATE = 0.1
+SHIPPING_FEE = 30
+FREE_SHIPPING_THRESHOLD = 500
 
 
 class Order:
