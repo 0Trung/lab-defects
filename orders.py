@@ -30,7 +30,7 @@ def calc_total(o):
         else:
             t = t - t * RATES[o.coupon]
     # phí vận chuyển
-    if t > 500:
+    if t >= 500:
         s = 0
     else:
         s = 30
