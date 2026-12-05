@@ -77,3 +77,19 @@ def test_order_default_items_not_shared():
     add_item(first, "A", 100)
     assert second.items == []
 
+def test_load_orders_closes_file(tmp_path, monkeypatch):
+    """D10 / R12: tệp JSON phải được đóng sau khi đọc; thiếu items thì [], thiếu coupon thì None."""
+    path = tmp_path / "orders.json"
+    path.write_text(json.dumps([{"id": 1, "customer": "Ann"}]), encoding="utf-8")
+    opened = []
+    real_open = builtins.open
+
+    def spy_open(*args, **kwargs):
+        handle = real_open(*args, **kwargs)
+        opened.append(handle)
+        return handle
+
+    monkeypatch.setattr(builtins, "open", spy_open)
+    orders = load_orders(str(path))
+    assert all(handle.closed for handle in opened)
+    assert orders[0].items == [] and orders[0].coupon is None
