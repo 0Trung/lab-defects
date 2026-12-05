@@ -49,7 +49,7 @@ def cancel_order(o):
 def find_orders_by_customer(lst, name):
     r = []
     for x in lst:
-        if name.lower() in x.customer.lower():
+        if name.lower() == x.customer.lower():
             r.append(x)
     return r
 
