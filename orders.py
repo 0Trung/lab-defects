@@ -21,11 +21,13 @@ class Order:
 def add_item(o, name, price, qty=1):
     o.items.append({"name": name, "price": price, "qty": qty})
 
+def line_total(i):
+    return i["price"] * i["qty"]
 
 def subtotal(o):
     t = 0
     for i in o.items:
-        t = t + i["price"] * i["qty"]
+       t = t + line_total(i)
     return t
 
 def apply_coupon(t, coupon):
@@ -98,7 +100,7 @@ def invoice_text(o):
     lines.append("Đơn hàng #" + str(o.id))
     lines.append("Khách: " + o.customer)
     for i in o.items:
-        lines.append(i["name"] + " x" + str(i["qty"]) + " = " + str(i["price"] * i["qty"]))
+        lines.append(i["name"] + " x" + str(i["qty"]) + " = " + str(line_total(i)))
     if o.coupon:
         lines.append("Mã giảm giá: " + o.coupon)
     lines.append("Tổng: " + str(calc_total(o)))
