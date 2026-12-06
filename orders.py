@@ -25,10 +25,7 @@ def line_total(i):
     return i["price"] * i["qty"]
 
 def subtotal(o):
-    t = 0
-    for i in o.items:
-       t = t + line_total(i)
-    return t
+    return sum(line_total(i) for i in o.items)
 
 def apply_coupon(t, coupon):
     if coupon in FIXED_DISCOUNTS:
@@ -55,11 +52,7 @@ def cancel_order(o):
 
 
 def find_orders_by_customer(lst, name):
-    r = []
-    for x in lst:
-        if name.lower() == x.customer.lower():
-            r.append(x)
-    return r
+    return [x for x in lst if name.lower() == x.customer.lower()]
 
 
 def paginate(items, page, size):
@@ -72,18 +65,11 @@ def paginate(items, page, size):
 def average_order_value(orders):
     if not orders:
         return 0
-    total = 0
-    for o in orders:
-        total += calc_total(o)
-    return round(total / len(orders), 2)
+    return round(sum(calc_total(o) for o in orders) / len(orders), 2)
 
 
 def total_revenue(orders):
-    s = 0
-    for o in orders:
-        if o.status != "cancelled":
-            s += calc_total(o)
-    return round(s, 2)
+    return round(sum(calc_total(o) for o in orders if o.status != "cancelled"), 2)
 
 
 def load_orders(path):
