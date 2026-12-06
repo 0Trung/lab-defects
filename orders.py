@@ -22,10 +22,15 @@ def add_item(o, name, price, qty=1):
     o.items.append({"name": name, "price": price, "qty": qty})
 
 
-def calc_total(o):
+def subtotal(o):
     t = 0
     for i in o.items:
         t = t + i["price"] * i["qty"]
+    return t
+
+
+def calc_total(o):
+    t = subtotal(o)
     # giảm giá
     if o.coupon in FIXED_DISCOUNTS:
         t = max(0, t - FIXED_DISCOUNTS[o.coupon])
