@@ -1,16 +1,15 @@
 """orders.py - Xử lý đơn hàng cho một cửa hàng nhỏ (mã xuất phát cho bài thực hành)."""
 import json
-#import os
-#import datetime            #xóa import thừa
 
 RATES = {"SAVE10": 0.1, "SAVE20": 0.2}
+FIXED_DISCOUNTS = {"FIXED50": 50}
 TAX_RATE = 0.1
 SHIPPING_FEE = 30
 FREE_SHIPPING_THRESHOLD = 500
-FIXED_DISCOUNTS = {"FIXED50": 50}
+
 
 class Order:
-       def __init__(self, id, customer, items=None, coupon=None):
+    def __init__(self, id, customer, items=None, coupon=None):
         self.id = id
         self.customer = customer
         self.items = items if items is not None else []
@@ -18,41 +17,45 @@ class Order:
         self.status = "new"
 
 
-def add_item(o, name, price, qty=1):
-    o.items.append({"name": name, "price": price, "qty": qty})
+def add_item(order, name, price, qty=1):
+    order.items.append({"name": name, "price": price, "qty": qty})
 
-def line_total(i):
-    return i["price"] * i["qty"]
 
-def subtotal(o):
-    return sum(line_total(i) for i in o.items)
+def line_total(item):
+    return item["price"] * item["qty"]
 
-def apply_coupon(t, coupon):
+
+def subtotal(order):
+    return sum(line_total(item) for item in order.items)
+
+
+def apply_coupon(amount, coupon):
     if coupon in FIXED_DISCOUNTS:
-        return max(0, t - FIXED_DISCOUNTS[coupon])
-    return t - t * RATES.get(coupon, 0)
+        return max(0, amount - FIXED_DISCOUNTS[coupon])
+    return amount - amount * RATES.get(coupon, 0)
 
-def shipping_fee(t):
-    if t >= FREE_SHIPPING_THRESHOLD:
+
+def shipping_fee(amount):
+    if amount >= FREE_SHIPPING_THRESHOLD:
         return 0
     return SHIPPING_FEE
 
-def calc_total(o):
-    t = subtotal(o)
-    t = apply_coupon(t, o.coupon)
-    x = t * TAX_RATE
-    return round(t + x + shipping_fee(t), 2)
+
+def calc_total(order):
+    discounted = apply_coupon(subtotal(order), order.coupon)
+    tax = discounted * TAX_RATE
+    return round(discounted + tax + shipping_fee(discounted), 2)
 
 
-def cancel_order(o):
-    if o.status in ("new", "paid"):
-        o.status = "cancelled"
+def cancel_order(order):
+    if order.status in ("new", "paid"):
+        order.status = "cancelled"
         return True
     return False
 
 
-def find_orders_by_customer(lst, name):
-    return [x for x in lst if name.lower() == x.customer.lower()]
+def find_orders_by_customer(orders, name):
+    return [order for order in orders if name.lower() == order.customer.lower()]
 
 
 def paginate(items, page, size):
@@ -65,27 +68,27 @@ def paginate(items, page, size):
 def average_order_value(orders):
     if not orders:
         return 0
-    return round(sum(calc_total(o) for o in orders) / len(orders), 2)
+    return round(sum(calc_total(order) for order in orders) / len(orders), 2)
 
 
 def total_revenue(orders):
-    return round(sum(calc_total(o) for o in orders if o.status != "cancelled"), 2)
+    return round(sum(calc_total(order) for order in orders if order.status != "cancelled"), 2)
 
 
 def load_orders(path):
-    with open(path, encoding="utf-8") as f:
-        data = json.load(f)
+    with open(path, encoding="utf-8") as file:
+        records = json.load(file)
     result = []
-    for d in data:
-        result.append(Order(d["id"], d["customer"], d.get("items", []), d.get("coupon")))
+    for record in records:
+        result.append(Order(record["id"], record["customer"], record.get("items", []), record.get("coupon")))
     return result
 
 
-def invoice_text(o):
-    lines = [f"Đơn hàng #{o.id}", f"Khách: {o.customer}"]
-    for i in o.items:
-        lines.append(f"{i['name']} x{i['qty']} = {line_total(i)}")
-    if o.coupon:
-        lines.append(f"Mã giảm giá: {o.coupon}")
-    lines.append(f"Tổng: {calc_total(o)}")
+def invoice_text(order):
+    lines = [f"Đơn hàng #{order.id}", f"Khách: {order.customer}"]
+    for item in order.items:
+        lines.append(f"{item['name']} x{item['qty']} = {line_total(item)}")
+    if order.coupon:
+        lines.append(f"Mã giảm giá: {order.coupon}")
+    lines.append(f"Tổng: {calc_total(order)}")
     return "\n".join(lines)
