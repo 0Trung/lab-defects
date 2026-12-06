@@ -28,14 +28,14 @@ def subtotal(o):
         t = t + i["price"] * i["qty"]
     return t
 
+def apply_coupon(t, coupon):
+    if coupon in FIXED_DISCOUNTS:
+        return max(0, t - FIXED_DISCOUNTS[coupon])
+    return t - t * RATES.get(coupon, 0)
 
 def calc_total(o):
     t = subtotal(o)
-    # giảm giá
-    if o.coupon in FIXED_DISCOUNTS:
-        t = max(0, t - FIXED_DISCOUNTS[o.coupon])
-    else:
-        t = t - t * RATES.get(o.coupon, 0)
+    t = apply_coupon(t, o.coupon)
     # phí vận chuyển
     if t >= 500:
         s = 0
