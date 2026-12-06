@@ -33,17 +33,16 @@ def apply_coupon(t, coupon):
         return max(0, t - FIXED_DISCOUNTS[coupon])
     return t - t * RATES.get(coupon, 0)
 
+def shipping_fee(t):
+    if t >= FREE_SHIPPING_THRESHOLD:
+        return 0
+    return SHIPPING_FEE
+
 def calc_total(o):
     t = subtotal(o)
     t = apply_coupon(t, o.coupon)
-    # phí vận chuyển
-    if t >= 500:
-        s = 0
-    else:
-        s = 30
-    x = t * 0.1
-    # old_total = t + x
-    return round(t + x + s, 2)
+    x = t * TAX_RATE
+    return round(t + x + shipping_fee(t), 2)
 
 
 def cancel_order(o):
