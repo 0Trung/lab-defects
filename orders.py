@@ -82,12 +82,10 @@ def load_orders(path):
 
 
 def invoice_text(o):
-    lines = []
-    lines.append("Đơn hàng #" + str(o.id))
-    lines.append("Khách: " + o.customer)
+    lines = [f"Đơn hàng #{o.id}", f"Khách: {o.customer}"]
     for i in o.items:
-        lines.append(i["name"] + " x" + str(i["qty"]) + " = " + str(line_total(i)))
+        lines.append(f"{i['name']} x{i['qty']} = {line_total(i)}")
     if o.coupon:
-        lines.append("Mã giảm giá: " + o.coupon)
-    lines.append("Tổng: " + str(calc_total(o)))
+        lines.append(f"Mã giảm giá: {o.coupon}")
+    lines.append(f"Tổng: {calc_total(o)}")
     return "\n".join(lines)
