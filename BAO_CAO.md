@@ -64,3 +64,45 @@ Thành viên và vai trò: Nguyễn Mạnh Trung (Người kiểm thử), Lê Mi
 3. **Bản sửa nào suýt gây hồi quy, và test nào phát hiện?** D9 dễ sai nhất, vì phải sửa hai dòng: nếu chỉ đổi `items=[]` thành `items=None` mà quên dòng gán `self.items`, thì `self.items` là `None` và `add_item` báo lỗi, test D9 sẽ đỏ ngay. Với D2, test `test_cancel_order_accepts_paid` (xanh từ đầu) bảo vệ khỏi việc sửa quá tay làm đơn `paid` không hủy được nữa.
 4. **Phép tái cấu trúc nào hiệu quả nhất, đo bằng chỉ số nào? Characterization test giúp gì?** Phép tách hàm hiệu quả nhất: `calc_total` giảm từ 18 xuống 4 dòng và mỗi bước nhỏ như tính tổng phụ, áp mã giảm giá, tính phí vận chuyển có tên riêng. Phép dùng hằng số và bảng dữ liệu đưa số hằng số ma thuật trong `calc_total` từ 5 xuống 1. Characterization test cho `invoice_text` giúp đổi sang f-string và đổi tên biến mà biết chắc chuỗi hóa đơn không đổi, vì trước đó hàm này không có test nào bảo vệ.
 5. **Nếu có thêm 30 phút, nhóm sẽ làm gì khác?** Nhóm sẽ viết thêm test cho `total_revenue`, `invoice_text` với đơn không mã và đơn rỗng, và `load_orders` với tệp hợp lệ, vì các hàm này chưa có test riêng. Nhóm cũng sẽ đo độ bao phủ bằng `pytest --cov` để biết còn dòng nào chưa được test chạm tới, rồi trao đổi với giảng viên về các câu hỏi làm rõ ở mục 4, đặc biệt là quy tắc làm tròn.
+
+## 6. Kết quả python -m pytest -v lần cuối:
+
+![alt text](image.png)
+
+## 7. Kết quả git log --oneline lần cuối:
+```
+f85fc19 (HEAD -> main, origin/main, origin/HEAD) doc: Thêm BAO_CAO.md
+bb1fc1a refactor: đổi tên biến một chữ cái thành tên có nghĩa
+9dc0c07 refactor: viết lại invoice_text bằng f-string
+e059ce6 refactor: dùng sum() và list comprehension thay vòng for
+17eb915 refactor: gom price * qty thành hàm line_total
+e00bbef refactor: tách hàm apply_coupon và shipping_fee khỏi calc_total
+bc77567 refactor: tách hàm apply_coupon khỏi calc_total
+cece72d refactor: tách hàm subtotal khỏi calc_total
+1877c96 chore: bỏ các file tạm
+82fcfa6 refactor: thay chuỗi if/else mã giảm giá bằng bảng FIXED_DISCOUNTS
+4622f1e refactor: thay số ma thuật bằng hằng số TAX_RATE, SHIPPING_FEE, FREE_SHIPPING_THRESHOLD
+8441d21 refactor: xóa import thừa và mã cũ đã đóng thành chú thích
+0a026a3 test: characterization test cho invoice_text
+1eb6ec9 fix(D10): đóng tệp JSON sau khi đọc
+a944498 fix(D8): giá trị trung bình của danh sách rỗng là 0
+047c828 fix(D7): so khớp chính xác tên khách hàng
+24c9d13 fix(D3): số trang bắt đầu từ 1
+b0625c4 fix(D9): mỗi đơn có danh sách mặt hàng riêng
+9195b4f fix(D6): mã giảm giá không hợp lệ thì không giảm
+560cfa7 fix(D5): FIXED50 không làm số tiền sau giảm âm
+dbbaec3 fix(D4): làm tròn tổng thanh toán 2 chữ số
+d3b62f6 fix(D2): chỉ hủy được đơn ở trạng thái new hoặc paid
+3eb38d1 fix(D1): miễn phí vận chuyển khi đạt đúng 500
+9802a60 test(D10): tệp JSON phải được đóng sau khi đọc
+75c5868 test(D9): hai đơn không dùng chung danh sách mặt hàng
+38c0f30 test(D8): giá trị trung bình của danh sách rỗng
+bc741b9 test(D7): tìm khách phải khớp chính xác tên
+84f3eb2 test(D6): mã giảm giá lạ không gây lỗi
+d9dcc21 test(D5): FIXED50 không làm số tiền âm
+cd08535 test(D4): kiểm tra làm tròn 2 chữ số
+51d2b01 test(D3): kiểm tra phân trang trang 2 và trang cuối
+ccb858a test(D2): đơn đã cancelled không được hủy lại
+3fd24cc test(D1): kiểm tra hàm test_calc_total_shipping_boundary_at_500
+c0d9d4a chore: mã xuất phát
+```
